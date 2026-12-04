@@ -76,7 +76,7 @@
   const bdlLayer = L.geoJSON(bdl, {interactive: false, style: {color: '#345b46', weight: .8, fillOpacity: .025}}).addTo(map);
   const planLayer = L.geoJSON(null, {interactive: false, style: planStyle}).addTo(map);
   const boundaryLayer = L.geoJSON(boundary, {pane: 'highlightPane', interactive: false, style: {color: '#18392f', weight: 2.5, fill: false, dashArray: '8 6'}}).addTo(map);
-  async function loadHatchedOverlay(id, label, files, color, dashedFirst = false) {
+  async function loadHatchedOverlay(id, label, files, color) {
     const overlay = L.layerGroup();
     $(`${id}-visible`).onchange = e => {
       if (e.target.checked) overlay.addTo(map); else map.removeLayer(overlay);
@@ -101,9 +101,9 @@
       for (const [key, value] of Object.entries({x1: '0', y1: '0', x2: '0', y2: '8', stroke: color, 'stroke-width': '1.4', 'stroke-opacity': '0.8'})) line.setAttribute(key, value);
       pattern.append(line); defs.append(pattern);
       map.getPane(pane).querySelector('svg').prepend(defs);
-      collections.forEach((collection, i) => overlay.addLayer(L.geoJSON(collection, {
+      collections.forEach(collection => overlay.addLayer(L.geoJSON(collection, {
         pane, renderer, interactive: false,
-        style: {color, weight: 1.6, opacity: .9, fillColor: `url(#${id}-hatch)`, fillOpacity: 1, dashArray: dashedFirst && i === 0 ? '6 4' : null},
+        style: feature => ({color, weight: 1.6, opacity: .9, fillColor: `url(#${id}-hatch)`, fillOpacity: 1, dashArray: feature.properties.lozfs_status === 'proposed' ? '6 4' : null}),
       })));
       $(`${id}-visible`).disabled = false;
     } catch (error) {
@@ -451,7 +451,7 @@
     }
   });
   renderList(); syncLayers(); renderLegend();
-  loadHatchedOverlay('lozfs', 'LoZFS', ['lozfs-proposed.geojson', 'lozfs-established.geojson'], '#287a3c', true);
+  loadHatchedOverlay('lozfs', 'LoZFS', ['lozfs_proponowane.geojson', 'lozfs_ustalone.geojson'], '#287a3c');
   loadHatchedOverlay('moratorium', 'Moratorium', ['moratorium.geojson'], '#246bc1');
   $('status').textContent = `${bdl.features.length} wydzieleń · ${rozplan.features.length} obiektów planu. Kliknij mapę, aby porównać źródła.`;
 })();
